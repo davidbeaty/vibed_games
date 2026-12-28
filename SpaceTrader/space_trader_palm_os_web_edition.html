@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Space Trader — Palm OS Classic Web Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ============================================================
+       PALM OS LCD THEME & MODERN DARK THEME VARIABLES
+       ============================================================ */
+    :root {
+      --bg-outer: #2c312e;
+      --bg-screen: #d2dac4;
+      --bg-panel: #c6cfb6;
+      --bg-card: #dde4d1;
+      --bg-hover: #b8c2a6;
+      --ink: #1a2117;
+      --ink-muted: #465240;
+      --border: #2a3326;
+      --accent: #2f5233;
+      --accent-ink: #eef4e7;
+      --danger: #7f2424;
+      --danger-ink: #fceaea;
+      --warn: #735412;
+      --bar-bg: #aeb89d;
+      --bar-fill: #24331f;
+      --bar-shield: #2e5d6b;
+      --canvas-bg: #cad3bc;
+      --font-ui: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: #090d16;
+      --bg-screen: #0f172a;
+      --bg-panel: #162033;
+      --bg-card: #1e293b;
+      --bg-hover: #27354a;
+      --ink: #e2e8f0;
+      --ink-muted: #94a3b8;
+      --border: #334155;
+      --accent: #0ea5e9;
+      --accent-ink: #082f49;
+      --danger: #ef4444;
+      --danger-ink: #fef2f2;
+      --warn: #f59e0b;
+      --bar-bg: #0f172a;
+      --bar-fill: #10b981;
+      --bar-shield: #38bdf8;
+      --canvas-bg: #0b1220;
+      --font-ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      min-height: 100vh;
+      background-color: var(--bg-screen);
+      border-left: 2px solid var(--border);
+      border-right: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (min-width: 768px) {
+      body { padding: 12px; }
+      .app-shell {
+        min-height: calc(100vh - 24px);
+        border: 3px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+    }
+
+    .palm-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .palm-panel {
+      background-color: var(--bg-panel);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .palm-btn {
+      background-color: var(--bg-card);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background-color 0.12s, transform 0.05s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .palm-btn:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .palm-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .palm-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .palm-btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--border);
+    }
+
+    .palm-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background-color: var(--accent);
+    }
+
+    .palm-btn-danger {
+      background-color: var(--danger);
+      color: var(--danger-ink);
+      border-color: var(--border);
+    }
+
+    .palm-btn-danger:hover:not(:disabled) {
+      filter: brightness(1.1);
+      background-color: var(--danger);
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 0.55rem 0.25rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      background-color: var(--bg-panel);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.1s;
+    }
+
+    .nav-btn:last-child { border-right: none; }
+    .nav-btn:hover { background-color: var(--bg-hover); }
+    .nav-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .palm-input, .palm-select {
+      background-color: var(--bg-screen);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.6rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .muted { color: var(--ink-muted); }
+
+    .stat-bar {
+      width: 100%;
+      height: 12px;
+      background-color: var(--bar-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      background-color: var(--bar-fill);
+      transition: width 0.2s ease;
+    }
+
+    .stat-bar-shield {
+      height: 100%;
+      background-color: var(--bar-shield);
+      transition: width 0.2s ease;
+    }
+
+    canvas.star-canvas {
+      background-color: var(--canvas-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      width: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.42rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-panel);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header / Status Bar -->
+    <header class="palm-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold tracking-tight text-sm sm:text-base">🚀 SPACE TRADER</span>
+        <span class="badge" id="hdr-day">Day 0</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button class="palm-btn text-xs py-1 px-2" id="btn-theme" title="Toggle Palm LCD / Dark Theme">◐ Theme</button>
+        <button class="palm-btn text-xs py-1 px-2" id="btn-quick-save" title="Save to browser">Save</button>
+      </div>
+    </header>
+
+    <!-- Live Telemetry Bar (visible during active game) -->
+    <div id="telemetry-bar" class="hidden palm-panel px-3 py-1.5 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs font-bold">
+      <div>💰 <span id="hud-credits">1,000 cr</span></div>
+      <div>📦 <span id="hud-cargo">0/15</span></div>
+      <div>⛽ <span id="hud-fuel">14/14 pc</span></div>
+      <div>🛡️ <span id="hud-hull">100/100</span></div>
+      <div class="col-span-2 sm:col-span-1 truncate">📍 <span id="hud-system">—</span></div>
+    </div>
+
+    <!-- Main Dynamic Content Viewport -->
+    <main id="main-content" class="flex-1 p-3 overflow-y-auto space-y-3"></main>
+
+    <!-- Persistent Bottom Navigation Bar (visible during active game) -->
+    <nav id="bottom-nav" class="hidden flex border-t-2 border-[var(--border)] sticky bottom-0 z-20">
+      <button class="nav-btn active" data-tab="system">System</button>
+      <button class="nav-btn" data-tab="market">Market</button>
+      <button class="nav-btn" data-tab="chart">Chart</button>
+      <button class="nav-btn" data-tab="shipyard">Shipyard</button>
+      <button class="nav-btn" data-tab="bank">Bank</button>
+      <button class="nav-btn" data-tab="commander">Status</button>
+    </nav>
+  </div>
+
+  <!-- Toast / Message Box (no alert/confirm ever used) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <!-- Custom Modal Dialog -->
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+    <div class="palm-card w-full max-w-md p-4 space-y-3 shadow-2xl">
+      <h3 id="modal-title" class="font-extrabold text-base border-b border-[var(--border)] pb-1">Notice</h3>
+      <div id="modal-body" class="text-sm leading-relaxed"></div>
+      <div id="modal-actions" class="flex justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       SPACE TRADER — COMPLETE STATIC WEB ENGINE
+       Structured cleanly in modular sections (easily portable to TypeScript):
+       1. Constants & Static Data Tables (Goods, Ships, Equipment, Systems, Politics)
+       2. Game State Types & Default Initialization
+       3. Procedural Galaxy Generator & Pricing Engine
+       4. Persistence Layer (localStorage + JSON Export/Import)
+       5. Combat & Encounter Engine
+       6. UI Rendering & Canvas Star Maps
+       ========================================================================= */
+
+    "use strict";
+
+    // ---------- 1. CONSTANTS & STATIC DATA ----------
+    const SAVE_KEY = "space_trader_palm_web_v1";
+
+    const DIFFICULTIES = [
+      { id: 0, name: "Beginner" },
+      { id: 1, name: "Easy" },
+      { id: 2, name: "Normal" },
+      { id: 3, name: "Hard" },
+      { id: 4, name: "Impossible" }
+    ];
+
+    const TECH_LEVELS = [
+      "Pre-agricultural",
+      "Agricultural",
+      "Medieval",
+      "Renaissance",
+      "Early Industrial",
+      "Industrial",
+      "Post-industrial",
+      "Hi-tech"
+    ];
+
+    const SPECIAL_RESOURCES = [
+      "Nothing special",
+      "Mineral rich",
+      "Mineral poor",
+      "Desert",
+      "Lots of water",
+      "Rich soil",
+      "Poor soil",
+      "Rich fauna",
+      "Lifeless",
+      "Weird mushrooms",
+      "Lots of herbs",
+      "Artistic",
+      "Warlike"
+    ];
+
+    const STATUS_EVENTS = [
+      { id: 0, name: "Under no particular pressure", short: "Normal" },
+      { id: 1, name: "At war", short: "War" },
+      { id: 2, name: "Ravaged by a plague", short: "Plague" },
+      { id: 3, name: "Suffering from a drought", short: "Drought" },
+      { id: 4, name: "Suffering from extreme boredom", short: "Boredom" },
+      { id: 5, name: "Suffering from a cold spell", short: "Cold" },
+      { id: 6, name: "Suffering from a crop failure", short: "Crop fail" },
+      { id: 7, name: "Lacking enough workers", short: "No workers" }
+    ];
+
+    // Political systems (simplified classic Space Trader matrix)
+    const POLITICS = [
+      { name: "Anarchy", crime: 4, police: 1, illegal: [] },
+      { name: "Capitalist State", crime: 1, police: 2, illegal: [] },
+      { name: "Communist State", crime: 2, police: 4, illegal: [5, 8] },
+      { name: "Confederacy", crime: 1, police: 3, illegal: [8] },
+      { name: "Corporate State", crime: 1, police: 3, illegal: [8] },
+      { name: "Cybernetic State", crime: 1, police: 5, illegal: [5, 8] },
+      { name: "Democracy", crime: 2, police: 2, illegal: [8] },
+      { name: "Dictatorship", crime: 2, police: 4, illegal: [5, 8] },
+      { name: "Fascist State", crime: 1, police: 5, illegal: [5, 8] },
+      { name: "Feudal State", crime: 3, police: 1, illegal: [5, 8] },
+      { name: "Military State", crime: 1, police: 5, illegal: [8] },
+      { name: "Monarchy", crime: 2, police: 3, illegal: [5, 8] },
+      { name: "Pacifist State", crime: 0, police: 1, illegal: [5] },
+      { name: "Socialist State", crime: 2, police: 2, illegal: [8] },
+      { name: "State of Satori", crime: 0, police: 1, illegal: [5, 8] },
+      { name: "Technocracy", crime: 1, police: 3, illegal: [8] },
+      { name: "Theocracy", crime: 2, police: 3, illegal: [5, 8] }
+    ];
+
+    // Classic 10 Trade Goods
+    const TRADE_GOODS = [
+      { name: "Water",     mtlp: 0, mtlu: 0, ttp: 2, base: 30,  inc: 3,   var: 4,   ie: 3, cr: 4,  er: 3 },
+      { name: "Furs",      mtlp: 0, mtlu: 0, ttp: 0, base: 250, inc: 10,  var: 10,  ie: 5, cr: 7,  er: 8 },
+      { name: "Food",      mtlp: 1, mtlu: 0, ttp: 1, base: 100, inc: 5,   var: 5,   ie: 6, cr: 5,  er: 6 },
+      { name: "Ore",       mtlp: 2, mtlu: 2, ttp: 3, base: 350, inc: 20,  var: 10,  ie: 1, cr: 1,  er: 2 },
+      { name: "Games",     mtlp: 3, mtlu: 1, ttp: 6, base: 250, inc: -10, var: 5,   ie: 4, cr: 11, er: -1 },
+      { name: "Firearms",  mtlp: 3, mtlu: 1, ttp: 5, base: 1250,inc: -75, var: 100, ie: 1, cr: 12, er: -1 },
+      { name: "Medicine",  mtlp: 4, mtlu: 1, ttp: 6, base: 650, inc: -20, var: 10,  ie: 2, cr: 10, er: -1 },
+      { name: "Machines",  mtlp: 4, mtlu: 3, ttp: 5, base: 900, inc: -30, var: 5,   ie: 7, cr: -1, er: -1 },
+      { name: "Narcotics", mtlp: 5, mtlu: 0, ttp: 5, base: 3500,inc: -125,var: 150, ie: 4, cr: 9,  er: -1 },
+      { name: "Robots",    mtlp: 6, mtlu: 4, ttp: 7, base: 5000,inc: -150,var: 100, ie: 7, cr: -1, er: -1 }
+    ];
+
+    // Classic 10 Ship Classes
+    const SHIPS = [
+      { id: 0, name: "Flea",        cargo: 10, wSlots: 0, sSlots: 0, gSlots: 0, crew: 1, fuel: 20, minTech: 4, fuelCost: 1,  price: 2000,   hull: 25,  repCost: 1 },
+      { id: 1, name: "Gnat",        cargo: 15, wSlots: 1, sSlots: 0, gSlots: 1, crew: 1, fuel: 14, minTech: 5, fuelCost: 2,  price: 10000,  hull: 100, repCost: 1 },
+      { id: 2, name: "Firefly",     cargo: 20, wSlots: 1, sSlots: 1, gSlots: 1, crew: 1, fuel: 17, minTech: 5, fuelCost: 3,  price: 25000,  hull: 100, repCost: 1 },
+      { id: 3, name: "Mosquito",    cargo: 15, wSlots: 2, sSlots: 1, gSlots: 1, crew: 1, fuel: 13, minTech: 5, fuelCost: 5,  price: 30000,  hull: 100, repCost: 1 },
+      { id: 4, name: "Bumblebee",   cargo: 25, wSlots: 1, sSlots: 2, gSlots: 2, crew: 2, fuel: 15, minTech: 5, fuelCost: 7,  price: 60000,  hull: 100, repCost: 1 },
+      { id: 5, name: "Beetle",      cargo: 50, wSlots: 0, sSlots: 1, gSlots: 1, crew: 3, fuel: 14, minTech: 5, fuelCost: 10, price: 80000,  hull: 50,  repCost: 1 },
+      { id: 6, name: "Hornet",      cargo: 20, wSlots: 3, sSlots: 2, gSlots: 1, crew: 2, fuel: 16, minTech: 6, fuelCost: 15, price: 100000, hull: 150, repCost: 2 },
+      { id: 7, name: "Grasshopper", cargo: 30, wSlots: 2, sSlots: 2, gSlots: 3, crew: 3, fuel: 15, minTech: 6, fuelCost: 15, price: 150000, hull: 150, repCost: 3 },
+      { id: 8, name: "Termite",     cargo: 60, wSlots: 1, sSlots: 3, gSlots: 2, crew: 3, fuel: 13, minTech: 7, fuelCost: 20, price: 225000, hull: 200, repCost: 4 },
+      { id: 9, name: "Wasp",        cargo: 35, wSlots: 3, sSlots: 2, gSlots: 2, crew: 3, fuel: 14, minTech: 7, fuelCost: 20, price: 300000, hull: 200, repCost: 5 }
+    ];
+
+    const WEAPONS = [
+      { id: 0, name: "Pulse Laser",    power: 15, price: 2000,  minTech: 5 },
+      { id: 1, name: "Beam Laser",     power: 25, price: 12500, minTech: 6 },
+      { id: 2, name: "Military Laser", power: 35, price: 35000, minTech: 7 }
+    ];
+
+    const SHIELDS = [
+      { id: 0, name: "Energy Shield",     power: 100, price: 5000,  minTech: 5 },
+      { id: 1, name: "Reflective Shield", power: 200, price: 20000, minTech: 6 }
+    ];
+
+    const GADGETS = [
+      { id: 0, name: "5 Extra Cargo Bays", price: 2500,  minTech: 4 },
+      { id: 1, name: "Auto-Repair System", price: 7500,  minTech: 5 },
+      { id: 2, name: "Navigating System",  price: 15000, minTech: 6 },
+      { id: 3, name: "Targeting System",   price: 25000, minTech: 6 },
+      { id: 4, name: "Cloaking Device",    price: 100000,minTech: 7 }
+    ];
+
+    const SYSTEM_NAMES = [
+      "Acamar","Adahn","Aldea","Andevian","Antedi","Balosnee","Baratas","Brax","Bretel","Calondia",
+      "Campor","Capelle","Carzon","Castor","Cestus","Cheron","Courteney","Daled","Damast","Davlos",
+      "Deneb","Deneva","Devidia","Draylon","Drema","Endor","Esmee","Exo","Ferris","Festen",
+      "Fourmi","Frolix","Gemulon","Guinifer","Hades","Hamlet","Helena","Hulst","Iodine","Iralius",
+      "Janus","Japori","Jarada","Jason","Kaylon","Khefka","Kira","Klaatu","Klaestron","Korma",
+      "Kravat","Krios","Laertes","Largo","Lave","Ligon","Lowry","Magrat","Malcoria","Melina",
+      "Mentar","Merik","Mintaka","Montor","Mordan","Myrthe","Nelvana","Nix","Nyle","Odet",
+      "Og","Omega","Omphalos","Orias","Othello","Parade","Penthara","Picard","Pollux","Quator",
+      "Rakhar","Ran","Regulas","Relva","Rhymus","Rochani","Rubicum","Rutia","Sarpeidon","Sefalla",
+      "Seltrice","Sigma","Sol","Somari","Stakoron","Styris","Talani","Tamus","Tantalos","Tanuga",
+      "Tarchannen","Terosa","Thera","Titan","Torin","Triacus","Turkana","Tyrus","Umberlee","Utopia",
+      "Vadera","Vagra","Vandor","Ventax","Xenon","Xerxes","Yew","Yojimbo","Zalkon","Zuul"
+    ];
+
+    const GALAXY_W = 150;
+    const GALAXY_H = 110;
+    const NUM_SYSTEMS = 80;
+
+    // ---------- 2. GLOBAL GAME STATE ----------
+    let state = null;
+    let activeTab = "system";
+    let chartMode = "short"; // "short" | "galactic"
+
+    // ---------- 3. UTILITY HELPERS ----------
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const fmtCr = (n) => `${Math.floor(n).toLocaleString()} cr`;
+    const dist = (a, b) => Math.floor(Math.hypot(a.x - b.x, a.y - b.y));
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "palm-card px-3 py-2 text-xs font-bold shadow-lg pointer-events-auto";
+      if (type === "error") el.style.borderColor = "var(--danger)";
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s";
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function openModal(title, bodyHtml, actions) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = bodyHtml;
+      const actEl = document.getElementById("modal-actions");
+      actEl.innerHTML = "";
+      actions.forEach(a => {
+        const b = document.createElement("button");
+        b.className = `palm-btn ${a.primary ? "palm-btn-primary" : ""} ${a.danger ? "palm-btn-danger" : ""}`;
+        b.textContent = a.label;
+        b.onclick = () => {
+          closeModal();
+          if (a.onClick) a.onClick();
+        };
+        actEl.appendChild(b);
+      });
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.add("hidden");
+    }
+
+    // ---------- 4. SHIP & SKILL CALCULATIONS ----------
+    function getShipDef() { return SHIPS[state.ship.type]; }
+
+    function getCargoCap() {
+      const base = getShipDef().cargo;
+      const extraBays = state.ship.gadgets.filter(g => g === 0).length * 5;
+      return base + extraBays;
+    }
+
+    function getCargoUsed() {
+      return state.ship.cargo.reduce((sum, q) => sum + q, 0);
+    }
+
+    function getMaxShieldStrength() {
+      return state.ship.shields.reduce((sum, s) => sum + SHIELDS[s].power, 0);
+    }
+
+    function getEffectiveSkill(skill) {
+      let val = state.skills[skill];
+      if (skill === "pilot" && state.ship.gadgets.includes(2)) val += 3;
+      if (skill === "fighter" && state.ship.gadgets.includes(3)) val += 3;
+      if (skill === "engineer" && state.ship.gadgets.includes(1)) val += 3;
+      return clamp(val, 1, 15);
+    }
+
+    function getShipWorth() {
+      const def = getShipDef();
+      let worth = Math.floor(def.price * 0.75);
+      state.ship.weapons.forEach(w => worth += Math.floor(WEAPONS[w].price * 0.75));
+      state.ship.shields.forEach(s => worth += Math.floor(SHIELDS[s].price * 0.75));
+      state.ship.gadgets.forEach(g => worth += Math.floor(GADGETS[g].price * 0.75));
+      return worth;
+    }
+
+    function getNetWorth() {
+      let cargoVal = 0;
+      state.ship.cargo.forEach((qty, i) => {
+        cargoVal += qty * (state.currentMarket[i]?.sell || TRADE_GOODS[i].base);
+      });
+      return state.credits + getShipWorth() + cargoVal - state.debt + (state.hasMoon ? 500000 : 0);
+    }
+
+    function getPoliceRecordLabel() {
+      const r = state.policeRecord;
+      if (r <= -70) return "Psychopath";
+      if (r <= -30) return "Villain";
+      if (r <= -10) return "Criminal";
+      if (r < 0)    return "Crook";
+      if (r === 0)  return "Clean";
+      if (r < 10)   return "Lawful";
+      if (r < 30)   return "Trusted";
+      return "Hero";
+    }
+
+    function getReputationLabel() {
+      const r = state.reputation;
+      if (r < 10)  return "Harmless";
+      if (r < 25)  return "Mostly harmless";
+      if (r < 50)  return "Poor";
+      if (r < 100) return "Average";
+      if (r < 200) return "Above average";
+      if (r < 400) return "Competent";
+      if (r < 800) return "Dangerous";
+      if (r < 1500)return "Deadly";
+      return "Elite";
+    }
+
+    // ---------- 5. GALAXY GENERATOR & PRICING ----------
+    function generateGalaxy() {
+      const names = [...SYSTEM_NAMES].sort(() => Math.random() - 0.5).slice(0, NUM_SYSTEMS);
+      const systems = [];
+      for (let i = 0; i < NUM_SYSTEMS; i++) {
+        let x, y, ok, tries = 0;
+        do {
+          x = randInt(4, GALAXY_W - 4);
+          y = randInt(4, GALAXY_H - 4);
+          ok = systems.every(s => Math.hypot(s.x - x, s.y - y) >= 8);
+          tries++;
+        } while (!ok && tries < 40);
+
+        const tech = randInt(0, 7);
+        const politics = randInt(0, POLITICS.length - 1);
+        const resource = Math.random() < 0.45 ? 0 : randInt(1, SPECIAL_RESOURCES.length - 1);
+        const status = Math.random() < 0.72 ? 0 : randInt(1, STATUS_EVENTS.length - 1);
+        systems.push({
+          id: i, name: names[i], x, y, tech, politics, resource, status,
+          visited: false, wormhole: null
+        });
+      }
+      // Create 4 pairs of wormholes
+      for (let w = 0; w < 4; w++) {
+        const a = w * 2;
+        const b = w * 2 + 1;
+        systems[a].wormhole = b;
+        systems[b].wormhole = a;
+      }
+      return systems;
+    }
+
+    function generateMarket(sys) {
+      const traderBonus = getEffectiveSkill("trader") * 0.01;
+      return TRADE_GOODS.map((g, i) => {
+        // Classic formula inspired by Pieter Spronck's Space Trader
+        let price = g.base + g.inc * (sys.tech - g.mtlp) + randInt(-g.var, g.var);
+        if (sys.status === g.ie) price = Math.floor(price * 1.45);
+        if (sys.resource === g.cr) price = Math.floor(price * 0.72);
+        if (sys.resource === g.er) price = Math.floor(price * 1.38);
+        price = Math.max(10, price);
+
+        // Quantity available to buy
+        let qty = 0;
+        if (sys.tech >= g.mtlp) {
+          qty = Math.max(0, 9 + randInt(0, 12) - Math.abs(g.ttp - sys.tech) * 2);
+          if (sys.status === g.ie) qty = Math.floor(qty * 0.3);
+          if (sys.resource === g.cr) qty = Math.floor(qty * 1.7);
+        }
+        // Sell price always slightly lower than buy price unless trader skill helps
+        const buyPrice = Math.max(10, Math.round(price * (1 - traderBonus * 0.5)));
+        const sellPrice = Math.max(5, Math.round(price * (0.94 + traderBonus * 0.4)));
+        return {
+          buy: qty > 0 ? buyPrice : 0,
+          sell: sys.tech >= g.mtlu ? sellPrice : Math.round(sellPrice * 0.7),
+          qty
+        };
+      });
+    }
+
+    // ---------- 6. NEW GAME & PERSISTENCE ----------
+    function startNewGame(name, difficulty, skills) {
+      const systems = generateGalaxy();
+      // Start on a hospitable system (tech 3-5)
+      let startIdx = systems.findIndex(s => s.tech >= 4 && s.tech <= 6);
+      if (startIdx < 0) startIdx = 0;
+      systems[startIdx].visited = true;
+
+      const shipDef = SHIPS[1]; // Gnat
+      state = {
+        name: name.trim() || "Jameson",
+        difficulty,
+        skills: { ...skills },
+        day: 0,
+        credits: 1000,
+        debt: 0,
+        insured: false,
+        noClaim: 0,
+        escapePod: false,
+        hasMoon: false,
+        tribbles: 0,
+        policeRecord: 0,
+        reputation: 0,
+        kills: 0,
+        systems,
+        currentSystem: startIdx,
+        targetSystem: startIdx,
+        ship: {
+          type: shipDef.id,
+          hull: shipDef.hull,
+          fuel: shipDef.fuel,
+          cargo: new Array(TRADE_GOODS.length).fill(0),
+          buyPrices: new Array(TRADE_GOODS.length).fill(0),
+          weapons: [0], // Start with 1 Pulse Laser
+          shields: [],
+          gadgets: []
+        },
+        currentMarket: [],
+        encounter: null,
+        combatLog: []
+      };
+
+      state.currentMarket = generateMarket(state.systems[startIdx]);
+      // Pick closest reachable system as initial target
+      const nearest = findNearestSystem(startIdx);
+      if (nearest !== null) state.targetSystem = nearest;
+
+      saveGame();
+      activeTab = "system";
+      renderAll();
+      showToast(`Welcome, Commander ${state.name}!`);
+    }
+
+    function findNearestSystem(idx) {
+      const cur = state.systems[idx];
+      let best = null, bestD = 9999;
+      state.systems.forEach(s => {
+        if (s.id === idx) return;
+        const d = dist(cur, s);
+        if (d < bestD) { bestD = d; best = s.id; }
+      });
+      return best;
+    }
+
+    function saveGame(silent = true) {
+      if (!state) return;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        if (!silent) showToast("Game saved locally.");
+      } catch (e) {
+        if (!silent) showToast("Could not save game.", "error");
+      }
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        state = JSON.parse(raw);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ---------- 7. WARP & ENCOUNTERS ----------
+    function warpToTarget() {
+      if (state.encounter) return;
+      const cur = state.systems[state.currentSystem];
+      const tgt = state.systems[state.targetSystem];
+      if (!tgt || tgt.id === cur.id) return showToast("Select a different target system.", "error");
+
+      const isWormhole = cur.wormhole === tgt.id;
+      const d = isWormhole ? 0 : dist(cur, tgt);
+      if (!isWormhole && d > state.ship.fuel) {
+        return showToast(`Not enough fuel! Need ${d} pc, have ${state.ship.fuel} pc.`, "error");
+      }
+
+      // Deduct fuel & advance day
+      if (!isWormhole) state.ship.fuel -= d;
+      state.day += 1;
+      state.currentSystem = tgt.id;
+      tgt.visited = true;
+
+      // Auto-repair slightly based on Engineer skill
+      const maxHull = getShipDef().hull;
+      if (state.ship.hull < maxHull) {
+        const heal = Math.floor(getEffectiveSkill("engineer") / 2);
+        state.ship.hull = Math.min(maxHull, state.ship.hull + heal);
+      }
+
+      // Debt interest (10% per warp, min 1 cr if debt > 0)
+      if (state.debt > 0) {
+        const interest = Math.max(1, Math.floor(state.debt * 0.1));
+        state.debt += interest;
+      }
+
+      // Insurance premium
+      if (state.insured) {
+        const daily = Math.max(1, Math.floor(getShipWorth() * 0.0025 * (1 - Math.min(0.9, state.noClaim * 0.01))));
+        state.credits = Math.max(0, state.credits - daily);
+        state.noClaim++;
+      }
+
+      // Tribbles multiply
+      if (state.tribbles > 0) {
+        state.tribbles = Math.min(100000, Math.floor(state.tribbles * 1.4) + 1);
+      }
+
+      // Randomize target system status occasionally
+      if (Math.random() < 0.18) {
+        tgt.status = Math.random() < 0.6 ? 0 : randInt(1, STATUS_EVENTS.length - 1);
+      }
+
+      state.currentMarket = generateMarket(tgt);
+
+      // Determine random encounter
+      const pol = POLITICS[tgt.politics];
+      const roll = Math.random();
+      const pirateChance = 0.18 + pol.crime * 0.06 + state.difficulty * 0.03;
+      const policeChance = 0.15 + pol.police * 0.05 + (state.policeRecord < 0 ? 0.15 : 0);
+      const traderChance = 0.14;
+
+      if (roll < pirateChance) {
+        spawnEncounter("pirate", tgt);
+      } else if (roll < pirateChance + policeChance) {
+        spawnEncounter("police", tgt);
+      } else if (roll < pirateChance + policeChance + traderChance) {
+        spawnEncounter("trader", tgt);
+      } else if (Math.random() < 0.08 && !state.hasMoon && state.credits >= 250000) {
+        openModal(
+          "Retirement Moon Available!",
+          "A retiring broker offers to sell you a peaceful moon for <strong>500,000 cr</strong>. Buy it to secure your legacy in the galaxy!",
+          [
+            { label: "Decline" },
+            {
+              label: "Buy Moon (500,000 cr)",
+              primary: true,
+              onClick: () => {
+                if (state.credits >= 500000) {
+                  state.credits -= 500000;
+                  state.hasMoon = true;
+                  saveGame();
+                  renderAll();
+                  showToast("Congratulations! You own your own Moon!");
+                } else {
+                  showToast("Not enough credits yet!", "error");
+                }
+              }
+            }
+          ]
+        );
+      }
+
+      saveGame();
+      renderAll();
+    }
+
+    function spawnEncounter(type, sys) {
+      const tier = clamp(Math.floor(state.day / 18) + Math.floor(state.difficulty / 2), 0, 6);
+      const shipIdx = clamp(randInt(1, 3) + tier, 1, SHIPS.length - 1);
+      const def = SHIPS[shipIdx];
+      const maxShield = shipIdx >= 3 ? shipIdx * 35 : 0;
+
+      const labelMap = {
+        pirate: `Pirate ${def.name}`,
+        police: `Police ${def.name}`,
+        trader: `Trader ${def.name}`
+      };
+
+      state.encounter = {
+        type,
+        name: labelMap[type],
+        hull: def.hull,
+        maxHull: def.hull,
+        shield: maxShield,
+        maxShield,
+        power: 12 + shipIdx * 5,
+        bounty: 150 + shipIdx * 220,
+        playerShield: getMaxShieldStrength(),
+        maxPlayerShield: getMaxShieldStrength(),
+        sysPolitics: sys.politics
+      };
+      state.combatLog = [`Encountered a ${labelMap[type]} en route to ${sys.name}!`];
+    }
+
+    function combatAction(action) {
+      const enc = state.encounter;
+      if (!enc) return;
+
+      if (action === "ignore") {
+        state.encounter = null;
+        showToast("You continue on your way.");
+        renderAll();
+        return;
+      }
+
+      if (action === "inspect") {
+        const illegalIdx = POLITICS[enc.sysPolitics].illegal;
+        const found = illegalIdx.some(i => state.ship.cargo[i] > 0);
+        if (found) {
+          illegalIdx.forEach(i => { state.ship.cargo[i] = 0; state.ship.buyPrices[i] = 0; });
+          const fine = Math.min(state.credits, Math.max(100, Math.floor(state.credits * 0.15)));
+          state.credits -= fine;
+          state.policeRecord -= 8;
+          state.encounter = null;
+          openModal(
+            "Contraband Confiscated!",
+            `Police seized illegal goods and fined you <strong>${fmtCr(fine)}</strong>. Your police record dropped to <strong>${getPoliceRecordLabel()}</strong>.`,
+            [{ label: "OK", primary: true, onClick: () => { saveGame(); renderAll(); } }]
+          );
+        } else {
+          state.policeRecord = Math.min(50, state.policeRecord + 1);
+          state.encounter = null;
+          showToast("Inspection clean! Police let you go.");
+          saveGame();
+          renderAll();
+        }
+        return;
+      }
+
+      if (action === "bribe") {
+        const bribeCost = Math.min(state.credits, 200 + state.difficulty * 150);
+        if (state.credits < bribeCost || bribeCost === 0) {
+          state.combatLog.push("You don't have enough credits to bribe them!");
+          return renderAll();
+        }
+        if (Math.random() < 0.72) {
+          state.credits -= bribeCost;
+          state.encounter = null;
+          showToast(`Paid ${fmtCr(bribeCost)} bribe. You're clear.`);
+          saveGame();
+          renderAll();
+        } else {
+          state.combatLog.push("Bribe refused! They prepare to fire!");
+          enemyFireBack(enc);
+        }
+        return;
+      }
+
+      if (action === "surrender") {
+        state.ship.cargo.fill(0);
+        state.ship.buyPrices.fill(0);
+        const tribute = Math.floor(state.credits * 0.1);
+        state.credits -= tribute;
+        state.encounter = null;
+        showToast(`Surrendered cargo and ${fmtCr(tribute)}.`);
+        saveGame();
+        renderAll();
+        return;
+      }
+
+      if (action === "flee") {
+        const fleeChance = 0.4 + getEffectiveSkill("pilot") * 0.05;
+        if (Math.random() < fleeChance) {
+          state.encounter = null;
+          showToast("You successfully escaped!");
+          saveGame();
+          renderAll();
+          return;
+        }
+        state.combatLog.push("Failed to outrun them!");
+        enemyFireBack(enc);
+        return;
+      }
+
+      if (action === "attack") {
+        const myPower = state.ship.weapons.reduce((s, w) => s + WEAPONS[w].power, 0);
+        if (myPower === 0) {
+          state.combatLog.push("You have no weapons installed!");
+          enemyFireBack(enc);
+          return;
+        }
+        const hitChance = clamp(0.55 + getEffectiveSkill("fighter") * 0.04, 0.4, 0.95);
+        if (Math.random() < hitChance) {
+          const dmg = randInt(Math.floor(myPower * 0.6), myPower);
+          if (enc.shield > 0) {
+            const absorbed = Math.min(enc.shield, dmg);
+            enc.shield -= absorbed;
+            const rem = dmg - absorbed;
+            enc.hull -= rem;
+          } else {
+            enc.hull -= dmg;
+          }
+          state.combatLog.push(`You hit ${enc.name} for ${dmg} damage!`);
+        } else {
+          state.combatLog.push(`You fired at ${enc.name} and missed!`);
+        }
+
+        if (enc.hull <= 0) {
+          state.kills++;
+          state.reputation += 10;
+          if (enc.type === "pirate") {
+            state.credits += enc.bounty;
+            state.policeRecord += 2;
+            showToast(`Destroyed ${enc.name}! Bounty: ${fmtCr(enc.bounty)}.`);
+          } else if (enc.type === "police") {
+            state.policeRecord -= 25;
+            showToast(`Destroyed ${enc.name}! Police record worsened.`);
+          } else {
+            state.policeRecord -= 10;
+            showToast(`Destroyed ${enc.name}!`);
+          }
+          state.encounter = null;
+          saveGame();
+          renderAll();
+          return;
+        }
+        enemyFireBack(enc);
+      }
+    }
+
+    function enemyFireBack(enc) {
+      const dodge = getEffectiveSkill("pilot") * 0.03;
+      if (Math.random() < 0.72 - dodge) {
+        const dmg = randInt(Math.floor(enc.power * 0.5), enc.power);
+        if (enc.playerShield > 0) {
+          const ab = Math.min(enc.playerShield, dmg);
+          enc.playerShield -= ab;
+          state.ship.hull -= (dmg - ab);
+        } else {
+          state.ship.hull -= dmg;
+        }
+        state.combatLog.push(`${enc.name} hit you for ${dmg} damage!`);
+      } else {
+        state.combatLog.push(`${enc.name} missed!`);
+      }
+
+      if (state.ship.hull <= 0) {
+        if (state.escapePod) {
+          state.escapePod = false;
+          state.ship = {
+            type: 0, hull: SHIPS[0].hull, fuel: SHIPS[0].fuel,
+            cargo: new Array(TRADE_GOODS.length).fill(0),
+            buyPrices: new Array(TRADE_GOODS.length).fill(0),
+            weapons: [], shields: [], gadgets: []
+          };
+          state.encounter = null;
+          openModal(
+            "Escape Pod Activated!",
+            "Your ship was destroyed, but your escape pod carried you safely to the nearest station with a basic Flea.",
+            [{ label: "Continue", primary: true, onClick: () => { saveGame(); renderAll(); } }]
+          );
+        } else {
+          state.encounter = null;
+          openModal(
+            "Ship Destroyed — Game Over",
+            `Your ship was destroyed in battle after ${state.day} days. Final net worth: <strong>${fmtCr(getNetWorth())}</strong>.`,
+            [{ label: "New Game", primary: true, onClick: () => { state = null; localStorage.removeItem(SAVE_KEY); renderAll(); } }]
+          );
+        }
+      } else {
+        renderAll();
+      }
+    }
+
+    // ---------- 8. TRADING ACTIONS ----------
+    function buyGood(idx, amount) {
+      const m = state.currentMarket[idx];
+      if (!m || m.qty <= 0 || m.buy <= 0) return;
+      const free = getCargoCap() - getCargoUsed();
+      const maxAfford = Math.floor(state.credits / m.buy);
+      const qty = Math.min(amount, m.qty, free, maxAfford);
+      if (qty <= 0) return showToast("Cannot buy (insufficient credits, space, or stock).", "error");
+
+      const oldQty = state.ship.cargo[idx];
+      const oldCost = state.ship.buyPrices[idx] * oldQty;
+      state.credits -= qty * m.buy;
+      m.qty -= qty;
+      state.ship.cargo[idx] += qty;
+      state.ship.buyPrices[idx] = Math.round((oldCost + qty * m.buy) / state.ship.cargo[idx]);
+      saveGame();
+      renderAll();
+    }
+
+    function sellGood(idx, amount) {
+      const m = state.currentMarket[idx];
+      const have = state.ship.cargo[idx];
+      const qty = Math.min(amount, have);
+      if (qty <= 0) return;
+      state.credits += qty * m.sell;
+      state.ship.cargo[idx] -= qty;
+      if (state.ship.cargo[idx] === 0) state.ship.buyPrices[idx] = 0;
+      m.qty += qty;
+      saveGame();
+      renderAll();
+    }
+
+    // ---------- 9. MAIN RENDERER ----------
+    function renderAll() {
+      const main = document.getElementById("main-content");
+      const telemetry = document.getElementById("telemetry-bar");
+      const nav = document.getElementById("bottom-nav");
+
+      if (!state) {
+        telemetry.classList.add("hidden");
+        nav.classList.add("hidden");
+        document.getElementById("hdr-day").textContent = "New Game";
+        renderNewGameScreen(main);
+        return;
+      }
+
+      telemetry.classList.remove("hidden");
+      nav.classList.remove("hidden");
+
+      const curSys = state.systems[state.currentSystem];
+      document.getElementById("hdr-day").textContent = `Day ${state.day}`;
+      document.getElementById("hud-credits").textContent = fmtCr(state.credits);
+      document.getElementById("hud-cargo").textContent = `${getCargoUsed()}/${getCargoCap()}`;
+      document.getElementById("hud-fuel").textContent = `${state.ship.fuel}/${getShipDef().fuel} pc`;
+      document.getElementById("hud-hull").textContent = `${state.ship.hull}/${getShipDef().hull}`;
+      document.getElementById("hud-system").textContent = curSys.name;
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === activeTab);
+      });
+
+      if (state.encounter) {
+        renderEncounterScreen(main);
+        return;
+      }
+
+      if (activeTab === "system") renderSystemScreen(main);
+      else if (activeTab === "market") renderMarketScreen(main);
+      else if (activeTab === "chart") renderChartScreen(main);
+      else if (activeTab === "shipyard") renderShipyardScreen(main);
+      else if (activeTab === "bank") renderBankScreen(main);
+      else if (activeTab === "commander") renderCommanderScreen(main);
+    }
+
+    // ---- NEW GAME SCREEN ----
+    let setupSkills = { pilot: 4, fighter: 4, trader: 4, engineer: 4 };
+    function renderNewGameScreen(el) {
+      const used = setupSkills.pilot + setupSkills.fighter + setupSkills.trader + setupSkills.engineer;
+      const rem = 20 - used; // 16 base bonus + 4 minimum = 20 total points
+      el.innerHTML = `
+        <div class="palm-card p-4 max-w-lg mx-auto space-y-4">
+          <div class="text-center border-b border-[var(--border)] pb-2">
+            <h1 class="text-xl font-extrabold tracking-tight">SPACE TRADER</h1>
+            <p class="text-xs muted">Faithful Palm OS Classic Recreation · Zero-Backend Static Build</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Commander Name</label>
+              <input id="ng-name" class="palm-input w-full" value="Jameson" maxlength="20" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Difficulty</label>
+              <select id="ng-diff" class="palm-select w-full">
+                ${DIFFICULTIES.map(d => `<option value="${d.id}" ${d.id === 2 ? "selected" : ""}>${d.name}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div class="palm-card p-3 space-y-2">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span>Allocate Skill Points (1–10 each)</span>
+              <span>Remaining: <strong class="underline">${rem}</strong></span>
+            </div>
+            ${["pilot", "fighter", "trader", "engineer"].map(k => `
+              <div class="flex items-center justify-between text-sm">
+                <span class="capitalize font-bold w-24">${k}</span>
+                <div class="flex items-center gap-2">
+                  <button class="palm-btn py-0.5 px-2.5" onclick="adjSkill('${k}', -1)">−</button>
+                  <span class="w-6 text-center font-extrabold">${setupSkills[k]}</span>
+                  <button class="palm-btn py-0.5 px-2.5" onclick="adjSkill('${k}', 1)">+</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <button class="palm-btn palm-btn-primary w-full py-2.5 text-sm" ${rem !== 0 ? "disabled" : ""} id="btn-launch">
+            ${rem === 0 ? "Launch New Game →" : `Allocate ${rem} more point(s)`}
+          </button>
+        </div>
+      `;
+      document.getElementById("btn-launch")?.addEventListener("click", () => {
+        const name = document.getElementById("ng-name").value;
+        const diff = parseInt(document.getElementById("ng-diff").value, 10);
+        startNewGame(name, diff, setupSkills);
+      });
+    }
+
+    window.adjSkill = (k, d) => {
+      const used = setupSkills.pilot + setupSkills.fighter + setupSkills.trader + setupSkills.engineer;
+      const rem = 20 - used;
+      const next = setupSkills[k] + d;
+      if (next < 1 || next > 10) return;
+      if (d > 0 && rem <= 0) return;
+      setupSkills[k] = next;
+      renderAll();
+    };
+
+    // ---- ENCOUNTER SCREEN ----
+    function renderEncounterScreen(el) {
+      const enc = state.encounter;
+      const myMaxHull = getShipDef().hull;
+      el.innerHTML = `
+        <div class="palm-card p-4 space-y-3 border-2">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <h2 class="text-base font-extrabold">⚠️ ${enc.name}</h2>
+            <span class="badge uppercase">${enc.type}</span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3 text-xs">
+            <div class="palm-card p-2.5 space-y-1.5">
+              <div class="font-bold">Your ${getShipDef().name}</div>
+              <div>Hull: ${Math.max(0, state.ship.hull)}/${myMaxHull}</div>
+              <div class="stat-bar"><div class="stat-bar-fill" style="width:${clamp((state.ship.hull / myMaxHull) * 100, 0, 100)}%"></div></div>
+              <div>Shields: ${enc.playerShield}/${enc.maxPlayerShield}</div>
+              <div class="stat-bar"><div class="stat-bar-shield" style="width:${enc.maxPlayerShield ? clamp((enc.playerShield / enc.maxPlayerShield) * 100, 0, 100) : 0}%"></div></div>
+            </div>
+            <div class="palm-card p-2.5 space-y-1.5">
+              <div class="font-bold">${enc.name}</div>
+              <div>Hull: ${Math.max(0, enc.hull)}/${enc.maxHull}</div>
+              <div class="stat-bar"><div class="stat-bar-fill" style="width:${clamp((enc.hull / enc.maxHull) * 100, 0, 100)}%"></div></div>
+              <div>Shields: ${enc.shield}/${enc.maxShield}</div>
+              <div class="stat-bar"><div class="stat-bar-shield" style="width:${enc.maxShield ? clamp((enc.shield / enc.maxShield) * 100, 0, 100) : 0}%"></div></div>
+            </div>
+          </div>
+
+          <div class="palm-card p-2.5 text-xs space-y-1 max-h-32 overflow-y-auto">
+            ${state.combatLog.slice(-6).map(l => `<div>• ${l}</div>`).join("")}
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button class="palm-btn palm-btn-danger" onclick="combatAction('attack')">⚔️ Attack</button>
+            <button class="palm-btn" onclick="combatAction('flee')">💨 Flee</button>
+            ${enc.type === "police" ? `
+              <button class="palm-btn palm-btn-primary" onclick="combatAction('inspect')">🔍 Submit to Inspection</button>
+              <button class="palm-btn" onclick="combatAction('bribe')">💰 Bribe</button>
+            ` : ""}
+            ${enc.type === "pirate" ? `
+              <button class="palm-btn" onclick="combatAction('surrender')">🏳️ Surrender</button>
+            ` : ""}
+            ${enc.type === "trader" ? `
+              <button class="palm-btn palm-btn-primary" onclick="combatAction('ignore')">👋 Ignore & Continue</button>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- SYSTEM INFO SCREEN ----
+    function renderSystemScreen(el) {
+      const cur = state.systems[state.currentSystem];
+      const tgt = state.systems[state.targetSystem];
+      const isWh = cur.wormhole === tgt.id;
+      const d = isWh ? 0 : dist(cur, tgt);
+      const canWarp = tgt.id !== cur.id && (isWh || d <= state.ship.fuel);
+
+      el.innerHTML = `
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="palm-card p-3 space-y-2 text-xs">
+            <div class="flex justify-between items-center border-b border-[var(--border)] pb-1">
+              <h2 class="text-sm font-extrabold">📍 Current: ${cur.name}</h2>
+              ${cur.wormhole !== null ? `<span class="badge">Wormhole → ${state.systems[cur.wormhole].name}</span>` : ""}
+            </div>
+            <div class="grid grid-cols-2 gap-y-1">
+              <span class="muted">Tech Level:</span><span class="font-bold">${TECH_LEVELS[cur.tech]}</span>
+              <span class="muted">Government:</span><span class="font-bold">${POLITICS[cur.politics].name}</span>
+              <span class="muted">Resources:</span><span class="font-bold">${SPECIAL_RESOURCES[cur.resource]}</span>
+              <span class="muted">Status:</span><span class="font-bold">${STATUS_EVENTS[cur.status].name}</span>
+              <span class="muted">Coordinates:</span><span class="font-bold">(${cur.x}, ${cur.y})</span>
+            </div>
+          </div>
+
+          <div class="palm-card p-3 space-y-2 text-xs">
+            <div class="flex justify-between items-center border-b border-[var(--border)] pb-1">
+              <h2 class="text-sm font-extrabold">🎯 Target: ${tgt.name}</h2>
+              <span class="badge">${isWh ? "WORMHOLE (0 pc)" : `${d} pc`}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-y-1">
+              <span class="muted">Tech Level:</span><span class="font-bold">${TECH_LEVELS[tgt.tech]}</span>
+              <span class="muted">Government:</span><span class="font-bold">${POLITICS[tgt.politics].name}</span>
+              <span class="muted">Resources:</span><span class="font-bold">${SPECIAL_RESOURCES[tgt.resource]}</span>
+              <span class="muted">Status:</span><span class="font-bold">${STATUS_EVENTS[tgt.status].short}</span>
+              <span class="muted">Fuel Available:</span><span class="font-bold">${state.ship.fuel} pc</span>
+            </div>
+            <div class="pt-1 flex gap-2">
+              <button class="palm-btn palm-btn-primary flex-1" ${!canWarp ? "disabled" : ""} onclick="warpToTarget()">
+                🚀 Warp to ${tgt.name}
+              </button>
+              <button class="palm-btn" onclick="activeTab='chart';renderAll();">Map</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="palm-card p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong>Quick Actions:</strong> Fill your tank or check local market before warping out.
+          </div>
+          <div class="flex gap-2">
+            <button class="palm-btn" onclick="activeTab='market';renderAll();">Go to Market</button>
+            <button class="palm-btn" onclick="activeTab='shipyard';renderAll();">Shipyard</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- MARKET SCREEN ----
+    function renderMarketScreen(el) {
+      const cur = state.systems[state.currentSystem];
+      const illegal = POLITICS[cur.politics].illegal;
+      el.innerHTML = `
+        <div class="palm-card p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-1.5">
+            <h2 class="text-sm font-extrabold">Trading Market — ${cur.name}</h2>
+            <span class="text-xs font-bold">Cargo: ${getCargoUsed()}/${getCargoCap()} bays</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left muted">
+                  <th class="py-1.5">Good</th>
+                  <th class="py-1.5 text-right">Stock</th>
+                  <th class="py-1.5 text-right">Buy</th>
+                  <th class="py-1.5 text-right">Sell</th>
+                  <th class="py-1.5 text-right">Have</th>
+                  <th class="py-1.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${TRADE_GOODS.map((g, i) => {
+                  const m = state.currentMarket[i];
+                  const have = state.ship.cargo[i];
+                  const avg = state.ship.buyPrices[i];
+                  const pl = have > 0 && avg > 0 ? m.sell - avg : 0;
+                  const isIll = illegal.includes(i);
+                  return `
+                    <tr class="border-b border-[var(--border)]/40">
+                      <td class="py-1.5 font-bold">
+                        ${g.name} ${isIll ? `<span class="badge text-[10px]">!</span>` : ""}
+                        ${have > 0 && avg > 0 ? `<div class="text-[10px] muted">avg ${avg} (${pl >= 0 ? "+" : ""}${pl})</div>` : ""}
+                      </td>
+                      <td class="py-1.5 text-right">${m.qty}</td>
+                      <td class="py-1.5 text-right font-bold">${m.buy > 0 ? m.buy : "—"}</td>
+                      <td class="py-1.5 text-right font-bold">${m.sell}</td>
+                      <td class="py-1.5 text-right font-extrabold">${have}</td>
+                      <td class="py-1.5 text-right whitespace-nowrap space-x-1">
+                        <button class="palm-btn py-0.5 px-1.5 text-[11px]" ${m.qty <= 0 || m.buy <= 0 ? "disabled" : ""} onclick="buyGood(${i}, 1)">+1</button>
+                        <button class="palm-btn py-0.5 px-1.5 text-[11px]" ${m.qty <= 0 || m.buy <= 0 ? "disabled" : ""} onclick="buyGood(${i}, 99)">Max</button>
+                        <button class="palm-btn py-0.5 px-1.5 text-[11px]" ${have <= 0 ? "disabled" : ""} onclick="sellGood(${i}, 1)">−1</button>
+                        <button class="palm-btn palm-btn-primary py-0.5 px-1.5 text-[11px]" ${have <= 0 ? "disabled" : ""} onclick="sellGood(${i}, 99)">All</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- CHART SCREEN (INTERACTIVE CANVAS) ----
+    function renderChartScreen(el) {
+      const cur = state.systems[state.currentSystem];
+      const tgt = state.systems[state.targetSystem];
+      const isWh = cur.wormhole === tgt.id;
+      const d = isWh ? 0 : dist(cur, tgt);
+
+      el.innerHTML = `
+        <div class="palm-card p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-1.5">
+              <button class="palm-btn ${chartMode === "short" ? "palm-btn-primary" : ""}" onclick="chartMode='short';renderAll();">Short Range</button>
+              <button class="palm-btn ${chartMode === "galactic" ? "palm-btn-primary" : ""}" onclick="chartMode='galactic';renderAll();">Galactic Chart</button>
+            </div>
+            <div class="text-xs font-bold">
+              Target: <span class="underline">${tgt.name}</span> (${isWh ? "Wormhole" : `${d} pc`})
+            </div>
+          </div>
+          <canvas id="star-canvas" class="star-canvas" height="320"></canvas>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="muted">Tap/click any star to select it. Dashed circle = fuel range (${state.ship.fuel} pc).</span>
+            <button class="palm-btn palm-btn-primary" ${tgt.id === cur.id || (!isWh && d > state.ship.fuel) ? "disabled" : ""} onclick="warpToTarget()">
+              🚀 Warp to ${tgt.name}
+            </button>
+          </div>
+        </div>
+      `;
+      setTimeout(drawStarCanvas, 0);
+    }
+
+    function drawStarCanvas() {
+      const canvas = document.getElementById("star-canvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(300, Math.floor(rect.width));
+      const H = 320;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const style = getComputedStyle(document.documentElement);
+      const ink = style.getPropertyValue("--ink").trim();
+      const accent = style.getPropertyValue("--accent").trim();
+      const muted = style.getPropertyValue("--ink-muted").trim();
+
+      const cur = state.systems[state.currentSystem];
+      const tgt = state.systems[state.targetSystem];
+
+      let minX = 0, minY = 0, viewW = GALAXY_W, viewH = GALAXY_H;
+      if (chartMode === "short") {
+        const range = Math.max(22, state.ship.fuel + 8);
+        minX = cur.x - range;
+        minY = cur.y - range * (H / W);
+        viewW = range * 2;
+        viewH = range * 2 * (H / W);
+      }
+
+      const toX = x => ((x - minX) / viewW) * W;
+      const toY = y => ((y - minY) / viewH) * H;
+
+      // Draw wormhole links
+      ctx.strokeStyle = muted;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      state.systems.forEach(s => {
+        if (s.wormhole !== null && s.id < s.wormhole) {
+          const o = state.systems[s.wormhole];
+          ctx.beginPath();
+          ctx.moveTo(toX(s.x), toY(s.y));
+          ctx.lineTo(toX(o.x), toY(o.y));
+          ctx.stroke();
+        }
+      });
+
+      // Draw fuel range circle
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.5;
+      const fuelPx = (state.ship.fuel / viewW) * W;
+      ctx.beginPath();
+      ctx.arc(toX(cur.x), toY(cur.y), fuelPx, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw stars
+      ctx.font = "bold 10px monospace";
+      state.systems.forEach(s => {
+        const sx = toX(s.x), sy = toY(s.y);
+        if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) return;
+        const isCur = s.id === cur.id;
+        const isTgt = s.id === tgt.id;
+
+        ctx.fillStyle = isCur ? accent : (s.visited ? ink : muted);
+        ctx.beginPath();
+        ctx.arc(sx, sy, isCur ? 5 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isTgt) {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (chartMode === "short" || isCur || isTgt || s.wormhole !== null) {
+          ctx.fillStyle = ink;
+          ctx.fillText(s.name, sx + 7, sy + 3);
+        }
+      });
+
+      canvas.onclick = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const my = e.clientY - r.top;
+        let best = null, bestD = 22;
+        state.systems.forEach(s => {
+          const sx = toX(s.x), sy = toY(s.y);
+          const dd = Math.hypot(mx - sx, my - sy);
+          if (dd < bestD) { bestD = dd; best = s.id; }
+        });
+        if (best !== null) {
+          state.targetSystem = best;
+          renderAll();
+        }
+      };
+    }
+
+    // ---- SHIPYARD SCREEN ----
+    function renderShipyardScreen(el) {
+      const def = getShipDef();
+      const cur = state.systems[state.currentSystem];
+      const needFuel = def.fuel - state.ship.fuel;
+      const needHull = def.hull - state.ship.hull;
+
+      el.innerHTML = `
+        <div class="grid md:grid-cols-2 gap-3 text-xs">
+          <div class="palm-card p-3 space-y-2">
+            <h2 class="text-sm font-extrabold border-b border-[var(--border)] pb-1">Maintenance & Escape Pod</h2>
+            <div class="flex items-center justify-between">
+              <span>Fuel: ${state.ship.fuel}/${def.fuel} pc (${def.fuelCost} cr/pc)</span>
+              <button class="palm-btn palm-btn-primary" ${needFuel <= 0 ? "disabled" : ""} onclick="buyFuel(${needFuel})">
+                Fill Tank (${needFuel * def.fuelCost} cr)
+              </button>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Hull: ${state.ship.hull}/${def.hull} (${def.repCost} cr/pt)</span>
+              <button class="palm-btn palm-btn-primary" ${needHull <= 0 ? "disabled" : ""} onclick="buyRepair(${needHull})">
+                Repair All (${needHull * def.repCost} cr)
+              </button>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--border)]/40">
+              <span>Escape Pod: ${state.escapePod ? "<strong>Installed</strong>" : "Not installed"}</span>
+              <button class="palm-btn" ${state.escapePod || cur.tech < 4 ? "disabled" : ""} onclick="buyEscapePod()">
+                Buy (2,000 cr)
+              </button>
+            </div>
+          </div>
+
+          <div class="palm-card p-3 space-y-2">
+            <h2 class="text-sm font-extrabold border-b border-[var(--border)] pb-1">Equipment (${TECH_LEVELS[cur.tech]})</h2>
+            <div class="space-y-1">
+              <div class="font-bold">Weapons (${state.ship.weapons.length}/${def.wSlots} slots)</div>
+              ${WEAPONS.map(w => `
+                <div class="flex justify-between items-center">
+                  <span>${w.name} (${w.power} pwr)</span>
+                  <button class="palm-btn py-0.5 px-2 text-[11px]" ${cur.tech < w.minTech || state.ship.weapons.length >= def.wSlots ? "disabled" : ""} onclick="buyEquip('w', ${w.id})">${fmtCr(w.price)}</button>
+                </div>
+              `).join("")}
+            </div>
+            <div class="space-y-1 pt-1 border-t border-[var(--border)]/40">
+              <div class="font-bold">Shields (${state.ship.shields.length}/${def.sSlots} slots)</div>
+              ${SHIELDS.map(s => `
+                <div class="flex justify-between items-center">
+                  <span>${s.name} (${s.power} pwr)</span>
+                  <button class="palm-btn py-0.5 px-2 text-[11px]" ${cur.tech < s.minTech || state.ship.shields.length >= def.sSlots ? "disabled" : ""} onclick="buyEquip('s', ${s.id})">${fmtCr(s.price)}</button>
+                </div>
+              `).join("")}
+            </div>
+            <div class="space-y-1 pt-1 border-t border-[var(--border)]/40">
+              <div class="font-bold">Gadgets (${state.ship.gadgets.length}/${def.gSlots} slots)</div>
+              ${GADGETS.map(g => `
+                <div class="flex justify-between items-center">
+                  <span>${g.name}</span>
+                  <button class="palm-btn py-0.5 px-2 text-[11px]" ${cur.tech < g.minTech || state.ship.gadgets.length >= def.gSlots ? "disabled" : ""} onclick="buyEquip('g', ${g.id})">${fmtCr(g.price)}</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="palm-card p-3 space-y-2 text-xs">
+          <h2 class="text-sm font-extrabold border-b border-[var(--border)] pb-1">Buy New Ship (Trade-in value: ${fmtCr(getShipWorth())})</h2>
+          <div class="grid sm:grid-cols-2 gap-2">
+            ${SHIPS.map(s => {
+              const net = s.price - getShipWorth();
+              const isCur = s.id === state.ship.type;
+              return `
+                <div class="palm-card p-2 flex justify-between items-center">
+                  <div>
+                    <div class="font-extrabold">${s.name} ${isCur ? "(Current)" : ""}</div>
+                    <div class="muted text-[10px]">Cargo ${s.cargo} · Fuel ${s.fuel} · Hull ${s.hull} · W${s.wSlots}/S${s.sSlots}/G${s.gSlots}</div>
+                  </div>
+                  <button class="palm-btn py-1 px-2 text-[11px]" ${isCur || cur.tech < s.minTech ? "disabled" : ""} onclick="buyShip(${s.id})">
+                    ${isCur ? "Owned" : (net > 0 ? fmtCr(net) : `+${fmtCr(-net)}`)}
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    window.buyFuel = (units) => {
+      const cost = units * getShipDef().fuelCost;
+      const afford = Math.min(units, Math.floor(state.credits / getShipDef().fuelCost));
+      if (afford <= 0) return showToast("Not enough credits!", "error");
+      state.credits -= afford * getShipDef().fuelCost;
+      state.ship.fuel += afford;
+      saveGame(); renderAll();
+    };
+
+    window.buyRepair = (pts) => {
+      const rc = getShipDef().repCost;
+      const afford = Math.min(pts, Math.floor(state.credits / rc));
+      if (afford <= 0) return showToast("Not enough credits!", "error");
+      state.credits -= afford * rc;
+      state.ship.hull += afford;
+      saveGame(); renderAll();
+    };
+
+    window.buyEscapePod = () => {
+      if (state.credits < 2000) return showToast("Not enough credits!", "error");
+      state.credits -= 2000; state.escapePod = true; saveGame(); renderAll();
+      showToast("Escape Pod installed!");
+    };
+
+    window.buyEquip = (kind, id) => {
+      const list = kind === "w" ? WEAPONS : kind === "s" ? SHIELDS : GADGETS;
+      const item = list[id];
+      if (state.credits < item.price) return showToast("Not enough credits!", "error");
+      state.credits -= item.price;
+      if (kind === "w") state.ship.weapons.push(id);
+      else if (kind === "s") state.ship.shields.push(id);
+      else state.ship.gadgets.push(id);
+      showToast(`Installed ${item.name}!`);
+      saveGame(); renderAll();
+    };
+
+    window.buyShip = (id) => {
+      const s = SHIPS[id];
+      const net = s.price - getShipWorth();
+      if (net > state.credits) return showToast("Not enough credits!", "error");
+      state.credits -= net;
+      state.ship = {
+        type: s.id, hull: s.hull, fuel: s.fuel,
+        cargo: new Array(TRADE_GOODS.length).fill(0),
+        buyPrices: new Array(TRADE_GOODS.length).fill(0),
+        weapons: [], shields: [], gadgets: []
+      };
+      showToast(`Purchased a brand new ${s.name}!`);
+      saveGame(); renderAll();
+    };
+
+    // ---- BANK SCREEN ----
+    function renderBankScreen(el) {
+      const maxLoan = Math.max(1000, Math.floor(getNetWorth() / 10) * 5);
+      el.innerHTML = `
+        <div class="grid md:grid-cols-2 gap-3 text-xs">
+          <div class="palm-card p-3 space-y-2">
+            <h2 class="text-sm font-extrabold border-b border-[var(--border)] pb-1">🏦 Galactic Bank</h2>
+            <div class="flex justify-between"><span>Cash on hand:</span><strong>${fmtCr(state.credits)}</strong></div>
+            <div class="flex justify-between"><span>Current debt:</span><strong>${fmtCr(state.debt)}</strong></div>
+            <div class="flex justify-between"><span>Max loan limit:</span><strong>${fmtCr(maxLoan)}</strong></div>
+            <div class="flex justify-between"><span>Ship value:</span><strong>${fmtCr(getShipWorth())}</strong></div>
+            <div class="flex justify-between border-t border-[var(--border)] pt-1 font-extrabold">
+              <span>Net Worth:</span><span>${fmtCr(getNetWorth())}</span>
+            </div>
+          </div>
+
+          <div class="palm-card p-3 space-y-2">
+            <h2 class="text-sm font-extrabold border-b border-[var(--border)] pb-1">Loans & Insurance</h2>
+            <div class="flex gap-2">
+              <button class="palm-btn flex-1" onclick="bankLoan(500)">Borrow 500</button>
+              <button class="palm-btn flex-1" onclick="bankLoan(2000)">Borrow 2,000</button>
+            </div>
+            <div class="flex gap-2">
+              <button class="palm-btn palm-btn-primary flex-1" ${state.debt <= 0 ? "disabled" : ""} onclick="bankRepay(500)">Repay 500</button>
+              <button class="palm-btn palm-btn-primary flex-1" ${state.debt <= 0 ? "disabled" : ""} onclick="bankRepay(state.debt)">Pay Off All</button>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)]/40 flex justify-between items-center">
+              <span>Insurance: <strong>${state.insured ? `Active (${state.noClaim}% no-claim)` : "None"}</strong></span>
+              <button class="palm-btn" onclick="toggleInsurance()">${state.insured ? "Cancel" : "Buy Policy"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.bankLoan = (amt) => {
+      state.credits += amt; state.debt += amt;
+      saveGame(); renderAll(); showToast(`Borrowed ${fmtCr(amt)}.`);
+    };
+
+    window.bankRepay = (amt) => {
+      const pay = Math.min(amt, state.debt, state.credits);
+      if (pay <= 0) return showToast("Not enough credits to repay.", "error");
+      state.credits -= pay; state.debt -= pay;
+      saveGame(); renderAll(); showToast(`Repaid ${fmtCr(pay)}.`);
+    };
+
+    window.toggleInsurance = () => {
+      state.insured = !state.insured;
+      if (!state.insured) state.noClaim = 0;
+      saveGame(); renderAll();
+    };
+
+    // ---- COMMANDER STATUS SCREEN ----
+    function renderCommanderScreen(el) {
+      const def = getShipDef();
+      el.innerHTML = `
+        <div class="grid md:grid-cols-2 gap-3 text-xs">
+          <div class="palm-card p-3 space-y-1.5">
+            <h2 class="text-sm font-extrabold border-b border-[var(--border)] pb-1">👨‍🚀 Commander ${state.name}</h2>
+            <div class="flex justify-between"><span class="muted">Difficulty:</span><strong>${DIFFICULTIES[state.difficulty].name}</strong></div>
+            <div class="flex justify-between"><span class="muted">Days Elapsed:</span><strong>${state.day}</strong></div>
+            <div class="flex justify-between"><span class="muted">Kills:</span><strong>${state.kills}</strong></div>
+            <div class="flex justify-between"><span class="muted">Reputation:</span><strong>${getReputationLabel()}</strong></div>
+            <div class="flex justify-between"><span class="muted">Police Record:</span><strong>${getPoliceRecordLabel()}</strong></div>
+            <div class="flex justify-between"><span class="muted">Net Worth:</span><strong>${fmtCr(getNetWorth())}</strong></div>
+            <div class="pt-1 border-t border-[var(--border)]/40 grid grid-cols-2 gap-1 font-bold">
+              <div>Pilot: ${state.skills.pilot} (${getEffectiveSkill("pilot")})</div>
+              <div>Fighter: ${state.skills.fighter} (${getEffectiveSkill("fighter")})</div>
+              <div>Trader: ${state.skills.trader} (${getEffectiveSkill("trader")})</div>
+              <div>Engineer: ${state.skills.engineer} (${getEffectiveSkill("engineer")})</div>
+            </div>
+          </div>
+
+          <div class="palm-card p-3 space-y-2">
+            <h2 class="text-sm font-extrabold border-b border-[var(--border)] pb-1">🚀 Ship Loadout (${def.name})</h2>
+            <div><strong>Weapons:</strong> ${state.ship.weapons.length ? state.ship.weapons.map(w => WEAPONS[w].name).join(", ") : "None"}</div>
+            <div><strong>Shields:</strong> ${state.ship.shields.length ? state.ship.shields.map(s => SHIELDS[s].name).join(", ") : "None"}</div>
+            <div><strong>Gadgets:</strong> ${state.ship.gadgets.length ? state.ship.gadgets.map(g => GADGETS[g].name).join(", ") : "None"}</div>
+            <div class="pt-2 border-t border-[var(--border)]/40 flex flex-wrap gap-2">
+              <button class="palm-btn" onclick="exportSave()">Export JSON</button>
+              <button class="palm-btn" onclick="importSavePrompt()">Import JSON</button>
+              <button class="palm-btn palm-btn-danger" onclick="confirmRestart()">Restart Game</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.exportSave = () => {
+      const json = JSON.stringify(state);
+      const ta = document.createElement("textarea");
+      ta.value = json;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("Save JSON copied to clipboard!");
+    };
+
+    window.importSavePrompt = () => {
+      openModal(
+        "Import Save JSON",
+        `<textarea id="imp-json" class="palm-input w-full h-28 text-xs" placeholder="Paste exported save JSON here..."></textarea>`,
+        [
+          { label: "Cancel" },
+          {
+            label: "Load Save",
+            primary: true,
+            onClick: () => {
+              try {
+                const parsed = JSON.parse(document.getElementById("imp-json").value);
+                if (!parsed || !parsed.systems) throw new Error("Invalid");
+                state = parsed;
+                saveGame();
+                renderAll();
+                showToast("Save imported successfully!");
+              } catch (e) {
+                showToast("Invalid JSON save data.", "error");
+              }
+            }
+          }
+        ]
+      );
+    };
+
+    window.confirmRestart = () => {
+      openModal(
+        "Restart Game?",
+        "This will erase your current local save and return to the New Game setup screen.",
+        [
+          { label: "Cancel" },
+          {
+            label: "Restart",
+            danger: true,
+            onClick: () => {
+              state = null;
+              localStorage.removeItem(SAVE_KEY);
+              renderAll();
+            }
+          }
+        ]
+      );
+    };
+
+    // ---------- 10. INITIALIZATION ----------
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      if (activeTab === "chart") drawStarCanvas();
+    });
+
+    document.getElementById("btn-quick-save").addEventListener("click", () => saveGame(false));
+
+    window.addEventListener("resize", () => {
+      if (activeTab === "chart" && state) drawStarCanvas();
+    });
+
+    window.onload = () => {
+      loadGame();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
